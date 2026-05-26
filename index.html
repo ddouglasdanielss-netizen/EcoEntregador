@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Eco Entregador · Gestão Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #0A0C10;
+            padding: 20px;
+            color: #E5E9F0;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* Cards escuros */
+        .card {
+            background: #1E1F24;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2C2E35;
+        }
+
+        .card-header {
+            border-bottom: 1px solid #39FF14;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #F0F3F8;
+        }
+
+        /* Estatísticas */
+        .stats-grid {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card {
+            background: #131418;
+            border-radius: 20px;
+            padding: 14px 8px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid #2C2E35;
+        }
+
+        .stat-card span:first-child {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #8E97A6;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #39FF14;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #B4C0D0;
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0F1014;
+            border: 1.5px solid #2C2E35;
+            border-radius: 20px;
+            font-size: 1rem;
+            color: #F0F3F8;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #39FF14;
+            background: #1A1C22;
+            box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.2);
+        }
+
+        /* Botões */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            background: #2C2E35;
+            color: #E5E9F0;
+        }
+
+        .btn-primary {
+            background: #39FF14;
+            color: #0A0C10;
+            box-shadow: 0 2px 6px rgba(57, 255, 20, 0.3);
+        }
+        .btn-primary:active { background: #2ECC40; transform: scale(0.98); }
+
+        .btn-secondary {
+            background: #2C2E35;
+            color: #E5E9F0;
+            border: 1px solid #3A3D46;
+        }
+        .btn-secondary:active { background: #3A3D46; }
+
+        .btn-danger {
+            background: #2D1A1A;
+            color: #FF8A8A;
+            border: 1px solid #5C2E2E;
+        }
+        .btn-danger:active { background: #3E2525; }
+
+        .btn-warning {
+            background: #1E281F;
+            color: #FFB74D;
+            border: 1px solid #4A3A1A;
+        }
+        .btn-warning:active { background: #2C3525; }
+
+        .row-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .row-buttons .btn { flex: 1; }
+
+        /* Resultados */
+        .result-box {
+            background: #131418;
+            border-radius: 20px;
+            padding: 14px;
+            margin-top: 18px;
+        }
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #26282F;
+        }
+        .result-line:last-child { border-bottom: none; }
+        .result-line span { color: #9AA4B5; font-size: 0.85rem; }
+        .result-line strong { color: #39FF14; font-size: 1rem; font-weight: 600; }
+
+        /* Navegação entre páginas (agora 3 páginas) */
+        .nav-pages {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 8px;
+            background: #1E1F24;
+            border: 1px solid #2C2E35;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #8E97A6;
+            transition: 0.2s;
+        }
+        .nav-btn.active {
+            background: #39FF14;
+            color: #0A0C10;
+            border-color: #39FF14;
+        }
+
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* Histórico (diário e mensal) */
+        .historico-content {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .history-item {
+            background: #131418;
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid #39FF14;
+            font-size: 0.8rem;
+            color: #CDD5E0;
+        }
+        .history-item strong { color: #39FF14; }
+
+        .feedback {
+            background: #1A2A1F;
+            color: #A3E0B0;
+            border-radius: 20px;
+            padding: 12px;
+            margin-top: 12px;
+            text-align: center;
+            display: none;
+            font-weight: 500;
+        }
+        .feedback.error {
+            background: #2A1A1A;
+            color: #FFB2B2;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            padding: 12px;
+            color: #5A6577;
+            font-size: 0.7rem;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1E1F24; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #39FF14; border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Navegação com três botões -->
+    <div class="nav-pages">
+        <div class="nav-btn active" id="btnPageCalculo">PAINEL DO DIA</div>
+        <div class="nav-btn" id="btnPageHistoricoDiario">HISTÓRICO DIÁRIO</div>
+        <div class="nav-btn" id="btnPageHistoricoMensal">HISTÓRICO MENSAL</div>
+    </div>
+
+    <!-- PÁGINA 1 – CÁLCULO / PAINEL DO DIA -->
+    <div id="pageCalculo" class="page active">
+        <div class="card">
+            <div class="card-header"><h3>Resumo do dia</h3></div>
+            <div class="stats-grid">
+                <div class="stat-card"><span>Entregas hoje</span><div class="value" id="totalEntregas">0</div></div>
+                <div class="stat-card"><span>Faturamento</span><div class="value" id="totalFaturamento">R$0</div></div>
+                <div class="stat-card"><span>Lucro líquido</span><div class="value" id="lucroLiquido">R$0</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>Registrar entrega</h3></div>
+            <div class="input-group"><label>Valor (R$)</label><input type="number" id="valorEntrega" placeholder="Ex: 15,50" step="0.01"></div>
+            <button class="btn btn-primary" id="btnCalcular">Calcular entrega</button>
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>Custos operacionais</h3></div>
+            <div class="input-group"><label>Gasolina (R$)</label><input type="number" id="gasolina" value="0" step="0.01"></div>
+            <div class="input-group"><label>Lanche / Alimentação (R$)</label><input type="number" id="lanche" value="0" step="0.01"></div>
+            <div class="input-group"><label>KM rodados</label><input type="number" id="km" value="0" step="0.1"></div>
+            <div class="result-box">
+                <div class="result-line"><span>Total de gastos</span><strong id="totalGastos">R$ 0,00</strong></div>
+                <div class="result-line"><span>KM totais</span><strong id="totalKM">0 km</strong></div>
+            </div>
+        </div>
+
+        <div class="row-buttons">
+            <button class="btn btn-secondary" id="btnEncerrarDia">Encerrar dia</button>
+            <button class="btn btn-warning" id="btnLimparDia">Limpar dia</button>
+        </div>
+    </div>
+
+    <!-- PÁGINA 2 – HISTÓRICO DIÁRIO -->
+    <div id="pageHistoricoDiario" class="page">
+        <div class="card">
+            <div class="card-header"><h3>Histórico diário</h3></div>
+            <div id="listaDiario" class="historico-content">
+                <div class="history-item">Nenhum dia encerrado</div>
+            </div>
+            <button class="btn btn-danger" id="btnDeletarHistorico" style="margin-top:16px;">Deletar todo histórico</button>
+        </div>
+    </div>
+
+    <!-- PÁGINA 3 – HISTÓRICO MENSAL -->
+    <div id="pageHistoricoMensal" class="page">
+        <div class="card">
+            <div class="card-header"><h3>Histórico mensal</h3></div>
+            <div id="listaMensal" class="historico-content">
+                <div class="history-item">Nenhum dado mensal</div>
+            </div>
+            <button class="btn btn-danger" id="btnDeletarHistoricoMensal" style="margin-top:16px;">Deletar todo histórico</button>
+        </div>
+    </div>
+
+    <div class="footer">Criado por Douglas Daniel S. Santos</div>
+</div>
+
+<script>
+    // ==================== DADOS GLOBAIS (IDÊNTICOS AO ORIGINAL) ====================
+    let entregas = [];
+    let gasolina = 0;
+    let lanche = 0;
+    let km = 0;
+    let historico = [];
+
+    // Elementos compartilhados
+    const totalEntregasSpan = document.getElementById('totalEntregas');
+    const totalFaturamentoSpan = document.getElementById('totalFaturamento');
+    const lucroLiquidoSpan = document.getElementById('lucroLiquido');
+    const totalGastosSpan = document.getElementById('totalGastos');
+    const totalKMSpan = document.getElementById('totalKM');
+    const valorEntregaInput = document.getElementById('valorEntrega');
+    const gasolinaInput = document.getElementById('gasolina');
+    const lancheInput = document.getElementById('lanche');
+    const kmInput = document.getElementById('km');
+    const feedbackDiv = document.getElementById('feedback');
+
+    // Funções principais (mesmas de sempre)
+    function atualizarTela() {
+        let totalEnt = entregas.length;
+        let fat = 0;
+        for (let i = 0; i < entregas.length; i++) fat += entregas[i];
+        let gastos = gasolina + lanche;
+        let lucro = fat - gastos;
+
+        totalEntregasSpan.innerText = totalEnt;
+        totalFaturamentoSpan.innerText = `R$ ${fat.toFixed(2)}`;
+        lucroLiquidoSpan.innerText = `R$ ${lucro.toFixed(2)}`;
+        totalGastosSpan.innerText = `R$ ${gastos.toFixed(2)}`;
+        totalKMSpan.innerText = `${km.toFixed(1)} km`;
+
+        salvarDados();
+        // sempre que atualizar, re-renderiza os históricos (caso estejam visíveis)
+        renderizarDiario();
+        renderizarMensal();
+    }
+
+    function mostrarMsg(texto, ehErro) {
+        feedbackDiv.innerHTML = texto;
+        feedbackDiv.style.display = 'block';
+        feedbackDiv.className = ehErro ? 'feedback error' : 'feedback';
+        setTimeout(() => { feedbackDiv.style.display = 'none'; }, 2000);
+    }
+
+    function adicionarEntrega() {
+        let valor = parseFloat(valorEntregaInput.value);
+        if (isNaN(valor) || valor <= 0) {
+            mostrarMsg('Digite um valor válido', true);
+            valorEntregaInput.value = '';
+            return;
+        }
+        entregas.push(valor);
+        mostrarMsg(`Entrega de R$ ${valor.toFixed(2)} adicionada`, false);
+        valorEntregaInput.value = '';
+        atualizarTela();
+    }
+
+    function atualizarGastos() {
+        gasolina = parseFloat(gasolinaInput.value) || 0;
+        lanche = parseFloat(lancheInput.value) || 0;
+        km = parseFloat(kmInput.value) || 0;
+        atualizarTela();
+    }
+
+    function encerrarDia() {
+        let totalEnt = entregas.length;
+        let fat = entregas.reduce((s, v) => s + v, 0);
+        let gastos = gasolina + lanche;
+        let lucro = fat - gastos;
+        if (totalEnt === 0 && gastos === 0 && km === 0 && !confirm('Nenhum dado. Encerrar mesmo assim?')) return;
+
+        let agora = new Date();
+        let dataStr = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR');
+        historico.unshift({
+            data: dataStr,
+            entregas: totalEnt,
+            faturamento: fat,
+            gasolina: gasolina,
+            lanche: lanche,
+            km: km,
+            lucro: lucro
+        });
+
+        entregas = [];
+        gasolina = 0;
+        lanche = 0;
+        km = 0;
+        valorEntregaInput.value = '';
+        gasolinaInput.value = '0';
+        lancheInput.value = '0';
+        kmInput.value = '0';
+
+        atualizarTela();
+        mostrarMsg('Dia encerrado com sucesso', false);
+    }
+
+    function limparDia() {
+        if (confirm('Limpar todas as entregas e gastos do dia?')) {
+            entregas = [];
+            gasolina = 0;
+            lanche = 0;
+            km = 0;
+            valorEntregaInput.value = '';
+            gasolinaInput.value = '0';
+            lancheInput.value = '0';
+            kmInput.value = '0';
+            atualizarTela();
+            mostrarMsg('Dia limpo', false);
+        }
+    }
+
+    function deletarHistorico() {
+        if (confirm('ATENÇÃO: Isso apagará TODO o histórico permanentemente. Confirmar?')) {
+            historico = [];
+            salvarDados();
+            renderizarDiario();
+            renderizarMensal();
+            mostrarMsg('Histórico deletado', false);
+        }
+    }
+
+    // Renderização do histórico diário
+    function renderizarDiario() {
+        const container = document.getElementById('listaDiario');
+        if (historico.length === 0) {
+            container.innerHTML = '<div class="history-item">Nenhum dia encerrado</div>';
+            return;
+        }
+        let html = '';
+        for (let h of historico) {
+            html += `<div class="history-item">
+                        <strong>📅 ${h.data}</strong><br>
+                        🛵 ${h.entregas} entregas · R$ ${h.faturamento.toFixed(2)}<br>
+                        ⛽ R$ ${h.gasolina.toFixed(2)} · 🍔 R$ ${h.lanche.toFixed(2)} · 📏 ${h.km.toFixed(1)} km<br>
+                        <strong>💵 Lucro: R$ ${h.lucro.toFixed(2)}</strong>
+                    </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    // Renderização do histórico mensal
+    function renderizarMensal() {
+        const container = document.getElementById('listaMensal');
+        if (historico.length === 0) {
+            container.innerHTML = '<div class="history-item">Nenhum dado mensal</div>';
+            return;
+        }
+        let meses = {};
+        for (let h of historico) {
+            let partes = h.data.split(' ')[0].split('/');
+            if (partes.length === 3) {
+                let chave = `${partes[1]}/${partes[2]}`;
+                if (!meses[chave]) meses[chave] = { gasto: 0, entregas: 0, km: 0, faturamento: 0, lucro: 0 };
+                meses[chave].gasto += h.gasolina + h.lanche;
+                meses[chave].entregas += h.entregas;
+                meses[chave].km += h.km;
+                meses[chave].faturamento += h.faturamento;
+                meses[chave].lucro += h.lucro;
+            }
+        }
+        let html = '';
+        for (let chave in meses) {
+            let m = meses[chave];
+            html += `<div class="history-item">
+                        <strong>📆 ${chave}</strong><br>
+                        💸 Gastos totais: R$ ${m.gasto.toFixed(2)}<br>
+                        🛵 ${m.entregas} entregas · 📏 ${m.km.toFixed(1)} km<br>
+                        💰 Faturamento: R$ ${m.faturamento.toFixed(2)}<br>
+                        💚 Lucro: R$ ${m.lucro.toFixed(2)}
+                    </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    // Navegação entre as 3 páginas
+    const btnCalculo = document.getElementById('btnPageCalculo');
+    const btnHistoricoDiario = document.getElementById('btnPageHistoricoDiario');
+    const btnHistoricoMensal = document.getElementById('btnPageHistoricoMensal');
+
+    const pageCalculo = document.getElementById('pageCalculo');
+    const pageHistoricoDiario = document.getElementById('pageHistoricoDiario');
+    const pageHistoricoMensal = document.getElementById('pageHistoricoMensal');
+
+    function showPage(pageId) {
+        pageCalculo.classList.remove('active');
+        pageHistoricoDiario.classList.remove('active');
+        pageHistoricoMensal.classList.remove('active');
+        btnCalculo.classList.remove('active');
+        btnHistoricoDiario.classList.remove('active');
+        btnHistoricoMensal.classList.remove('active');
+
+        if (pageId === 'calculo') {
+            pageCalculo.classList.add('active');
+            btnCalculo.classList.add('active');
+        } else if (pageId === 'diario') {
+            pageHistoricoDiario.classList.add('active');
+            btnHistoricoDiario.classList.add('active');
+            renderizarDiario();
+        } else if (pageId === 'mensal') {
+            pageHistoricoMensal.classList.add('active');
+            btnHistoricoMensal.classList.add('active');
+            renderizarMensal();
+        }
+    }
+
+    btnCalculo.onclick = () => showPage('calculo');
+    btnHistoricoDiario.onclick = () => showPage('diario');
+    btnHistoricoMensal.onclick = () => showPage('mensal');
+
+    // Eventos dos botões
+    document.getElementById('btnCalcular').onclick = adicionarEntrega;
+    document.getElementById('btnEncerrarDia').onclick = encerrarDia;
+    document.getElementById('btnLimparDia').onclick = limparDia;
+    document.getElementById('btnDeletarHistorico').onclick = deletarHistorico;
+    document.getElementById('btnDeletarHistoricoMensal').onclick = deletarHistorico;
+
+    // Inputs de gastos
+    gasolinaInput.oninput = atualizarGastos;
+    lancheInput.oninput = atualizarGastos;
+    kmInput.oninput = atualizarGastos;
+
+    // Enter no campo valor
+    valorEntregaInput.onkeypress = (e) => { if (e.key === 'Enter') adicionarEntrega(); };
+
+    // Salvar e carregar dados
+    function salvarDados() {
+        localStorage.setItem('app_entregador', JSON.stringify({ entregas, gasolina, lanche, km, historico }));
+    }
+    function carregarDados() {
+        const saved = localStorage.getItem('app_entregador');
+        if (saved) {
+            const obj = JSON.parse(saved);
+            entregas = obj.entregas || [];
+            gasolina = obj.gasolina || 0;
+            lanche = obj.lanche || 0;
+            km = obj.km || 0;
+            historico = obj.historico || [];
+            gasolinaInput.value = gasolina;
+            lancheInput.value = lanche;
+            kmInput.value = km;
+        }
+        atualizarTela();
+        renderizarDiario();
+        renderizarMensal();
+    }
+    carregarDados();
+</script>
+</body>
+</html>
